@@ -1,0 +1,17 @@
+{
+  "name": "crud-tarefas-nodejs",
+  "type": "module",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --watch ./src/server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "csv-generate": "^4.5.0",
+    "csv-parse": "^6.1.0"
+  }
+}
