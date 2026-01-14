@@ -13,8 +13,26 @@ const parseado = parse(content,  {
     skip_empty_lines: true // Ignore blank lines
   }
 )
+
 parseado.forEach(
-  ({title, description}) => {
+  async ({title, description}) => {
     const newTask = new Task(title, description)
-    db.insert("tasks", newTask);
+    //db.insert("tasks", newTask);
+    await postTask(newTask);
 });
+  
+
+
+
+async function postTask(newTask){
+  const res = await fetch("http://localhost:3334/tasks", {
+    method: "POST",
+    body: JSON.stringify(newTask),
+    headers: {
+      "Content-type": "application/json"
+    }
+  })
+
+  const data = await res.json();
+  console.log(data);
+}
