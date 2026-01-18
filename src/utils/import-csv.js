@@ -1,38 +1,44 @@
-import fs from "node:fs/promises";
+import fs from "node:fs";
 
-import {parse} from "../../node_modules/csv-parse/lib/sync.js"
+import { parse } from "csv-parse";
 import { Database } from "../database.js";
 import { Task } from "../Task.js";
 
 const filePath = new URL("../new-tasks.csv", import.meta.url);
 const db = new Database();
 
-const content = await fs.readFile(filePath)
-const parseado = parse(content,  {
+const fileStream = fs.createReadStream(filePath);
+
+const cvsParse = parse({
     columns: true, // Use the first row as headers
-    skip_empty_lines: true // Ignore blank lines
+    skip_empty_lines: true, // Ignore blank lines
+    trim: true,
+})
+
+const content = fileStream.pipe(cvsParse)
+
+try {
+  for await (const record of content) {
+    const {title, description} = record;
+    const newTask = new Task(title, description);
+    try {
+      const res = await postTask(newTask);
+      const data = await res.json();
+      console.log("processado: ", newTask)
+    } catch (error) {
+      console.log("Erro em", newTask)
+    }
   }
-)
-
-parseado.forEach(
-  async ({title, description}) => {
-    const newTask = new Task(title, description)
-    //db.insert("tasks", newTask);
-    await postTask(newTask);
-});
+} catch (error) {
+  console.log("Erro na Stream", error.message)
+}
   
-
-
-
-async function postTask(newTask){
-  const res = await fetch("http://localhost:3334/tasks", {
+function postTask(newTask){
+  return fetch("http://localhost:3334/tasks", {
     method: "POST",
     body: JSON.stringify(newTask),
     headers: {
       "Content-type": "application/json"
     }
   })
-
-  const data = await res.json();
-  console.log(data);
 }
